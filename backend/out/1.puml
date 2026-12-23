@@ -1,0 +1,89 @@
+@startuml
+!RELATIVE_INCLUDE="D:\study\软件建模\C4-PlantUML-2.11.0\C4-PlantUML-2.11.0\"
+!include D:\study\软件建模\C4-PlantUML-2.11.0\C4-PlantUML-2.11.0\C4_Container.puml
+
+' Human Actors
+Person(dev, "Developer", "Initiates test generation and optimization from IDE or Git")
+Person(qa, "QA Engineer", "Requests test plans and reviews test reports")
+Person(pm, "Product Manager", "Describes scenarios in natural language via Slack or Web UI")
+
+' System Boundary
+System_Boundary(s1, "TestWeaver: AI-based Test Agent System") {
+
+    Container(web_ui, "Web Interface / Slack Bot", "Allows users to describe test goals or scenarios in natural language", "Slack API / HTML+JS")
+    Container(ide_plugin, "IDE Plugin", "Receives user commands, displays test suggestions and code diffs", "VS Code / JetBrains")
+
+    Container(api_gateway, "Agent Orchestrator", "Central coordination layer with model routing capability", "Node.js / FastAPI") {
+        ContainerDb(model_router, "Model Router", "Dynamically assigns tasks based on code complexity\n- Simple tasks → GPT-4\n- Complex tasks → Claude 3", "Python")
+    }
+
+    Container(nl_parser, "NL Parser Agent", "Parses natural language descriptions into structured testing intents\n- Integrated Prompt Versioning", "LLM + Prompt Engineering")
+    Container(code_analyzer, "Code Context Analyzer Agent", "Extracts classes, APIs, methods, annotations from source code\n- Calculates cyclomatic complexity", "AST, DocParser")
+    Container(test_gen, "Test Synthesizer Agent", "Generates initial test cases\n- GPT-4 rapid prototyping", "Code LLM")
+
+    ' Added Boundary Analyzer Agent
+    Container(boundary_analyzer, "Boundary Analyzer Agent", "Extends boundary conditions\n- Equivalence partitioning\n- Boundary value analysis\n- Extreme value testing", "Claude 3 + fine-tuned model")
+
+    Container(optimizer, "Optimizer Agent", "Refines test sets\n- Mutation testing engine\n- Pareto optimization\n- Redundancy detection", "Python + mutmut")
+    Container(evaluator, "Evaluator Agent", "Computes test metrics\n- Coverage analysis\n- Assertion effectiveness", "Python + Jacoco")
+    Container(healer, "Self-Healing Executor Agent", "Executes and auto-recovers test failures\n- Multi-level rollback strategy", "Selenium + OpenCV")
+    Container(connector, "Interface Connector Agent", "Manages external system I/O\n- Supports digital signature verification", "Webhooks, REST APIs")
+
+    ' Added Prompt Versioning Database
+    ContainerDb(prompt_db, "Prompt Versioning DB", "Manages prompt iterations\n- Stores historical versions\n- Associates test hashes", "PostgreSQL")
+
+    Container(database, "Metadata Database", "Stores test cases, job history, agent logs, feedback", "PostgreSQL")
+    Container(storage, "Object Storage", "Stores test artifacts: logs, videos, HTML reports", "MinIO / S3")
+
+}
+
+' External Systems
+System_Ext(github, "GitHub", "Code versioning and Pull Request source")
+System_Ext(jira, "Jira", "Links test cases to requirements or stories")
+System_Ext(ci, "CI/CD System", "Runs test suites and reports coverage (GitHub Actions, Jenkins)")
+System_Ext(browserstack, "BrowserStack", "Provides cross-browser and real device testing")
+System_Ext(slack, "Slack", "Receives system alerts and test reports")
+
+' Interaction Relationships
+Rel(dev, ide_plugin, "Triggers test generation and views suggestions")
+Rel(pm, web_ui, "Submits test scenarios in plain English")
+Rel(qa, web_ui, "Requests reports or optimization")
+
+Rel(ide_plugin, api_gateway, "Sends task requests")
+Rel(web_ui, api_gateway, "Sends natural language input")
+Rel(api_gateway, nl_parser, "Dispatches input to")
+Rel(api_gateway, code_analyzer, "Requests code context from")
+Rel(api_gateway, test_gen, "Generates initial tests using")
+Rel(api_gateway, boundary_analyzer, "Sends for boundary analysis")  ' Added connection
+Rel(api_gateway, optimizer, "Sends test set for optimization")
+Rel(api_gateway, evaluator, "Requests coverage evaluation from")
+Rel(api_gateway, healer, "Executes and repairs tests via")
+Rel(api_gateway, connector, "Delegates external I/O tasks to")
+
+' Added Prompt DB Relationships
+Rel(nl_parser, prompt_db, "Reads/updates prompt versions")
+Rel(test_gen, prompt_db, "Reads prompt templates")
+Rel(boundary_analyzer, prompt_db, "Reads boundary analysis prompts")
+Rel(optimizer, prompt_db, "Stores optimization feedback")
+
+' Storage Relationships
+Rel(nl_parser, database, "Logs intent structure")
+Rel(test_gen, database, "Stores generated test cases")
+Rel(boundary_analyzer, database, "Stores extended test cases")  ' Added storage
+Rel(optimizer, database, "Updates optimized test suites")
+Rel(healer, storage, "Uploads logs and execution artifacts")
+Rel(evaluator, database, "Stores evaluation metrics")
+
+' External System Interactions
+Rel(connector, github, "Listens to PR webhooks")
+Rel(connector, jira, "Links cases to stories")
+Rel(connector, ci, "Triggers CI workflows")
+Rel(connector, browserstack, "Executes cross-platform tests")
+Rel(connector, slack, "Sends results and alerts")
+
+' Added Feedback Loop
+Rel(healer, model_router, "Provides execution feedback", "gRPC")
+Rel(evaluator, model_router, "Provides coverage data", "gRPC")
+Rel(model_router, prompt_db, "Updates prompt weights", "SQL")
+
+@enduml

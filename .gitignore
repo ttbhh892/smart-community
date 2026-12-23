@@ -1,0 +1,39 @@
+# IDE and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local credentials and environment overrides
+.env
+.env.*
+!.env.example
+!frontend/.env
+!frontend/.env.development
+!frontend/.env.production
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+nami_default
+application-local.properties
+
+# Java
+**/target/
+*.class
+
+# Node / frontend
+**/node_modules/
+**/dist/
+**/.cache/
+**/.nx/
+**/.turbo/
+*.log
+
+# Runtime data
+*.pid
+*.sqlite
+*.db
+

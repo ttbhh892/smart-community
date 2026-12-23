@@ -1,0 +1,29 @@
+-- 房屋绑定审核通过后形成家庭档案和家庭成员关系。
+
+CREATE TABLE IF NOT EXISTS Household (
+    HouseholdID BIGINT NOT NULL AUTO_INCREMENT,
+    AreaID BIGINT NULL,
+    BuildingName VARCHAR(128) NOT NULL,
+    UnitName VARCHAR(64) NOT NULL,
+    RoomNumber VARCHAR(64) NOT NULL,
+    OwnerUserID BIGINT NULL,
+    CreatedAt TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    PRIMARY KEY (HouseholdID),
+    UNIQUE KEY UK_HOUSEHOLD_HOUSE (AreaID, BuildingName, UnitName, RoomNumber),
+    INDEX IDX_HOUSEHOLD_OWNER (OwnerUserID)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS HouseholdMember (
+    MemberID BIGINT NOT NULL AUTO_INCREMENT,
+    HouseholdID BIGINT NOT NULL,
+    UserID BIGINT NOT NULL,
+    Relation VARCHAR(64) NULL,
+    HouseholdRole VARCHAR(32) NOT NULL,
+    Active BIT(1) NOT NULL DEFAULT b'1',
+    CreatedAt TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    RevokedAt TIMESTAMP(6) NULL,
+    PRIMARY KEY (MemberID),
+    INDEX IDX_HOUSEHOLD_MEMBER_USER (UserID, Active, CreatedAt),
+    INDEX IDX_HOUSEHOLD_MEMBER_HOUSEHOLD (HouseholdID, Active, CreatedAt),
+    UNIQUE KEY UK_HOUSEHOLD_MEMBER_ACTIVE (HouseholdID, UserID, Active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

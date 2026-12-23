@@ -1,0 +1,23 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: smart-community-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: smart_community
+      MYSQL_USER: smart_community
+      MYSQL_PASSWORD: smart_community
+      MYSQL_ROOT_PASSWORD: smart_community_root
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - smart-community-mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-psmart_community_root"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  smart-community-mysql-data:
